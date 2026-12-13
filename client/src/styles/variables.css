@@ -1,0 +1,48 @@
+:root {
+  /* Rural-Inspired Color Palette */
+  --color-primary: #1b4332;
+  --color-primary-hover: #2d6a4f;
+  --color-primary-soft: #24553f;
+
+  --color-sage-light: #e8f0ea;
+  --color-sage-mid: #c9dcce;
+  --color-sage-muted: #52796f;
+
+  --color-bg-cream: #faf7f0;
+  --color-bg-cream-alt: #f3efe4;
+  --color-surface: #ffffff;
+
+  --color-border: #e5e0d4;
+  --color-border-sage: #d3e2d6;
+
+  --color-text-primary: #1a2e22;
+  --color-text-body: #34403a;
+  --color-text-muted: #5c6b63;
+  --color-text-on-dark: #ffffff;
+
+  /* Typography */
+  --font-heading: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  /* Shadows */
+  --shadow-navbar: 0 2px 12px rgba(27, 67, 50, 0.06);
+  --shadow-card: 0 4px 20px rgba(27, 67, 50, 0.06);
+  --shadow-card-hover: 0 10px 28px rgba(27, 67, 50, 0.1);
+  --shadow-button: 0 4px 14px rgba(27, 67, 50, 0.22);
+
+  /* Layout Dimensions */
+  --navbar-height: 68px;
+  --sidebar-width: 240px;
+  --content-max-width: 1180px;
+
+  /* Transitions */
+  --transition-fast: 0.18s ease;
+  --transition-base: 0.24s ease;
+}

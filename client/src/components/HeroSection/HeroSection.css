@@ -1,0 +1,124 @@
+.hero {
+  position: relative;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  min-height: 440px;
+  display: flex;
+  align-items: flex-end;
+  box-shadow: var(--shadow-card-hover);
+  background-color: var(--color-primary);
+}
+
+.hero__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.hero__overlay {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(18, 42, 29, 0.44);
+}
+
+.hero__content {
+  position: relative;
+  z-index: 1;
+  max-width: 650px;
+  margin: 36px;
+  padding: 28px 32px;
+  border-radius: var(--radius-lg);
+  background-color: rgba(20, 46, 33, 0.78);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.hero__eyebrow {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #cfe8d5;
+  margin-bottom: 10px;
+}
+
+.hero__title {
+  font-size: clamp(1.75rem, 3vw, 2.45rem);
+  font-weight: 800;
+  color: var(--color-text-on-dark);
+  line-height: 1.18;
+  margin-bottom: 14px;
+}
+
+.hero__description {
+  font-size: 1.03rem;
+  line-height: 1.6;
+  color: #eef5f0;
+  margin-bottom: 22px;
+  max-width: 520px;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.hero__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 24px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+  font-weight: 700;
+  font-size: 0.95rem;
+  box-shadow: var(--shadow-button);
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.hero__cta:hover {
+  background-color: var(--color-sage-light);
+  transform: translateY(-2px);
+}
+
+@media (max-width: 959px) {
+  .hero {
+    min-height: 390px;
+  }
+
+  .hero__content {
+    margin: 24px;
+    padding: 24px;
+  }
+}
+
+@media (max-width: 639px) {
+  .hero {
+    min-height: 340px;
+    border-radius: var(--radius-lg);
+  }
+
+  .hero__content {
+    margin: 14px;
+    padding: 20px;
+  }
+
+  .hero__description {
+    font-size: 0.95rem;
+    margin-bottom: 18px;
+  }
+
+  .hero__cta {
+    width: 100%;
+    justify-content: center;
+  }
+}

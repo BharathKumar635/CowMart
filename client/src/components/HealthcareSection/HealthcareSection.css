@@ -1,0 +1,121 @@
+.feature-section {
+  margin-top: 32px;
+}
+
+.feature-card {
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  align-items: center;
+  gap: 36px;
+  padding: 24px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
+  transition: box-shadow var(--transition-base), transform var(--transition-base);
+}
+
+.feature-card:hover {
+  box-shadow: var(--shadow-card-hover);
+}
+
+.feature-card__media {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background-color: var(--color-sage-light);
+  aspect-ratio: 16 / 10;
+}
+
+.feature-card__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.feature-card:hover .feature-card__image {
+  transform: scale(1.02);
+}
+
+.feature-card__body {
+  padding: 8px 12px 8px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.feature-card__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-sage-light);
+  color: var(--color-primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.feature-card__title {
+  font-size: clamp(1.45rem, 2.2vw, 1.9rem);
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin-bottom: 14px;
+}
+
+.feature-card__description {
+  font-size: 1rem;
+  color: var(--color-text-body);
+  line-height: 1.65;
+  margin-bottom: 24px;
+}
+
+.feature-card__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-primary);
+  color: var(--color-text-on-dark);
+  font-size: 0.92rem;
+  font-weight: 600;
+  transition:
+    background-color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.feature-card__link:hover {
+  background-color: var(--color-primary-hover);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 959px) {
+  .feature-card {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    padding: 20px;
+  }
+
+  .feature-card__body {
+    padding: 0 4px 4px;
+  }
+}
+
+@media (max-width: 639px) {
+  .feature-section {
+    margin-top: 22px;
+  }
+
+  .feature-card {
+    padding: 16px;
+    border-radius: var(--radius-lg);
+    gap: 18px;
+  }
+
+  .feature-card__link {
+    width: 100%;
+    justify-content: center;
+  }
+}
