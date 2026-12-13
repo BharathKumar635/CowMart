@@ -1,22 +1,85 @@
 # CowMart
 
-**CowMart** is a MERN stack rural dairy farming and livestock e-commerce platform that connects farmers with veterinary medicines, animal feed products, and order management tools.
+**CowMart** is a full-stack MERN (MongoDB, Express.js, React.js, Node.js) dairy farming and livestock e-commerce platform. It helps rural dairy farmers browse and order essential **veterinary medicines**, **animal feed products**, and **fresh milk products**, while keeping track of pending cart items and placed orders in one place.
 
 ---
 
-## Tech Stack
+## Features and Functionality
 
-**Frontend (`client/`)**
-- React 18 (`react`, `react-dom`)
-- Vite 5
-- React Router DOM 6
-- Lucide React icons
-- Modular CSS with custom design tokens
+- **Homepage & Navigation Shell**:
+  - **Top Navigation Bar**: Features the **CowMart** logo on the left and quick links to **Milk Products**, **My Orders** (with a live pending-item badge), **My Diary Details**, and **My Account** in the right corner.
+  - **Left Sidebar**: Fixed navigation for **Home**, **Medicines**, and **Products** (collapses into a slide-out drawer on mobile and tablet screens).
+  - **Homepage Sections**: Hero banner (*"Everything Your Livestock Needs, All in One Place."*), Veterinary Healthcare section, Dairy Farming section, and Footer.
+- **Veterinary Medicines (`/medicines`)**:
+  - Live search bar that filters medicines dynamically by name while typing.
+  - Uniform 3-column desktop card grid showing medicine image, name, brand, company, manufacturing date, expiry date, price (`₹`), and an **Add to Cart** button (automatically disabled if out of stock).
+- **Animal Feed Products (`/products`)**:
+  - Live search bar that filters feed products dynamically by name.
+  - Uniform 3-column desktop card grid showing product image, name, company, number of cages, available quantity, price (`₹`), and **Add to Cart**.
+- **Milk Products (`/milk-products`)**:
+  - Live search bar for fresh dairy items (*Fresh Cow Milk*, *Dairy Butter*, *Fresh Paneer*, *Fresh Curd*, *Pure Cow Ghee*).
+  - Uniform 3-column desktop card grid showing item image, item name, pack size, expiry date, cost (`₹`), and **Add to Cart**.
+- **Cart & My Orders (`/orders`)**:
+  - **Pending Cart Items**: Stored in MongoDB (`GET/POST/PUT/DELETE /api/cart`) without reducing inventory when items are added to the cart. Users can adjust quantities or remove items directly on the page.
+  - **Order Now (Atomic Checkout)**: Validates available stock, deducts inventory inside a MongoDB transaction (`POST /api/orders`), prevents overselling and duplicate order submissions (`clientRequestId`), clears the pending cart, and records the order under **Placed Orders** with status `Placed`.
+- **Upcoming Sections (`/diary-details`, `/account`)**:
+  - Clean placeholder pages wired into React Router for **My Diary Details** and **My Account**.
 
-**Backend (`server/`)**
-- Node.js & Express.js
-- MongoDB & Mongoose
-- CORS & `dotenv`
+---
+
+## Technologies Used
+
+### Frontend (`client/`)
+- **React.js (v18)** — Component-based user interface and state management (`CartContext`)
+- **Vite (v5)** — Fast development server with `/api` proxy and production bundler
+- **React Router DOM (v6)** — Client-side navigation across all pages
+- **Lucide React** — Clean vector icons for navigation, search, cart, and status banners
+- **CSS** — Modular component stylesheets with shared design tokens (`variables.css`)
+
+### Backend (`server/`)
+- **Node.js & Express.js** — REST API server, routing, and error-handling middleware
+- **MongoDB & Mongoose** — Cloud database (MongoDB Atlas) with schema validation and atomic transactions
+- **CORS & dotenv** — Cross-origin support and environment variable configuration
+
+---
+
+## Application Architecture
+
+CowMart uses a clean three-tier **MERN** architecture where the React frontend communicates with the Express backend over REST APIs, and the backend manages all reads, writes, and inventory transactions in MongoDB:
+
+```text
+┌────────────────────────────────────────────────────────────────────┐
+│  1. FRONTEND (client/ — React + Vite on http://localhost:5173)     │
+│     • Layout Shell: Navbar + Sidebar + Footer                      │
+│     • Pages: Home, Medicines, Products, Milk Products, My Orders   │
+│     • State: CartContext syncs cart items & shows toast alerts     │
+│     • API Client: client/src/services/api.js                       │
+│     • Dev Proxy: /api/* requests forwarded to localhost:5055       │
+└─────────────────────────────────┬──────────────────────────────────┘
+                                  │ HTTP / JSON (/api/*)
+                                  ▼
+┌────────────────────────────────────────────────────────────────────┐
+│  2. BACKEND (server/ — Node.js + Express on http://localhost:5055) │
+│     • Routes: /api/medicines, /api/products, /api/milk-products,   │
+│               /api/cart, /api/orders, /api/health                  │
+│     • Controllers: catalogController, cartController,              │
+│                    orderController                                 │
+│     • Shared Helper: utils/catalogModels.js (maps category→model)  │
+└─────────────────────────────────┬──────────────────────────────────┘
+                                  │ Mongoose ODM
+                                  ▼
+┌────────────────────────────────────────────────────────────────────┐
+│  3. DATABASE (MongoDB Atlas — database: dairynest)                 │
+│     • Catalog Collections: medicines, products, milkproducts       │
+│     • Pending Cart: carts (stores added items; stock unchanged)    │
+│     • Confirmed Orders: orders (atomic stock check & deduction)    │
+└────────────────────────────────────────────────────────────────────┘
+```
+
+### How Data Flows During an Order
+1. **Browsing & Searching**: Each catalog page queries `/api/medicines`, `/api/products`, or `/api/milk-products` (with optional `?search=...`).
+2. **Adding to Cart**: Clicking **Add to Cart** sends `POST /api/cart`. The server checks stock availability and saves/increments the item in MongoDB's `carts` collection **without reducing stock**.
+3. **Placing an Order**: Clicking **Order Now** sends `POST /api/orders` with a unique `clientRequestId`. Inside a MongoDB transaction (`session.withTransaction`), the backend verifies `availableQuantity >= quantity` for every item, decrements inventory atomically, creates the order with status `Placed`, and clears the cart.
 
 ---
 
@@ -24,83 +87,38 @@
 
 ```text
 CowMart/
-├── client/
+├── client/                     # React + Vite frontend application
 │   ├── public/images/
-│   │   ├── medicines/          # Local veterinary medicine product images
-│   │   ├── milk-products/      # Local fresh dairy & milk product images
+│   │   ├── medicines/          # Local veterinary medicine images
+│   │   ├── milk-products/      # Local fresh milk product images
 │   │   └── products/           # Local animal feed product images
 │   ├── src/
 │   │   ├── assets/             # Homepage illustrations (villages, doc-cow, farm-cow)
-│   │   ├── components/         # Navbar, Sidebar, Layout, HeroSection, HealthcareSection, FarmingSection, Footer
+│   │   ├── components/         # Navbar, Sidebar, Layout, Hero, Healthcare, Farming, Footer
 │   │   ├── context/            # CartContext & toast notifications
-│   │   ├── pages/              # HomePage, MedicinesPage, ProductsPage, MilkProductsPage, OrdersPage, PlaceholderPage
+│   │   ├── pages/              # HomePage, MedicinesPage, ProductsPage, MilkProductsPage, OrdersPage
 │   │   ├── services/           # Fetch API wrapper (api.js)
-│   │   ├── styles/             # Design tokens (variables.css)
-│   │   ├── App.jsx             # React Router configuration
-│   │   ├── index.css
-│   │   └── main.jsx
-│   ├── index.html
+│   │   ├── styles/             # Color & spacing design tokens (variables.css)
+│   │   ├── App.jsx             # React Router routes
+│   │   └── main.jsx            # App entry point
 │   ├── package.json
-│   └── vite.config.js          # Proxies /api requests to backend port 5055
+│   └── vite.config.js          # Configures /api proxy to http://localhost:5055
 │
-├── server/
-│   ├── config/db.js            # MongoDB connection with SRV DNS fallback
-│   ├── controllers/            # catalogController, cartController, orderController
-│   ├── models/                 # Medicine, Product, MilkProduct, Cart, Order Mongoose schemas
-│   ├── routes/                 # medicineRoutes, productRoutes, milkProductRoutes, cartRoutes, orderRoutes
-│   ├── seed/seedData.js        # Idempotent seed script for medicines, feed products & milk products
-│   ├── utils/catalogModels.js  # Shared category-to-model resolver
-│   ├── .env.example
-│   ├── index.js                # Express server & route registration
+├── server/                     # Node.js + Express backend application
+│   ├── config/db.js            # MongoDB connection helper (with SRV DNS fallback)
+│   ├── controllers/            # Route handlers for catalog, cart, and orders
+│   ├── models/                 # Mongoose schemas (Medicine, Product, MilkProduct, Cart, Order)
+│   ├── routes/                 # Express routers mounted under /api/*
+│   ├── seed/seedData.js        # Idempotent script to populate initial catalog items
+│   ├── utils/catalogModels.js  # Maps category ('medicine' | 'product' | 'milk-product') to Model
+│   ├── .env.example            # Template for environment variables
+│   ├── index.js                # Express app setup and server startup
 │   └── package.json
 │
-├── docs/screenshots/           # Application screenshots for documentation
+├── docs/screenshots/           # Screenshots displayed in this README
 ├── .gitignore
 └── README.md
 ```
-
----
-
-## Features
-
-- **Homepage & Navigation Shell**: Fixed top navigation bar (`CowMart`, `Milk Products`, `My Orders` with pending cart count badge, `My Diary Details`, and `My Account` in the right corner), fixed left sidebar (`Home`, `Medicines`, `Products`) with responsive mobile drawer, hero banner, veterinary healthcare section, dairy farming section, and footer.
-- **Veterinary Medicines (`/medicines`)**: Live search by medicine name, uniform 3-column desktop card grid displaying medicine image, name, brand, company, manufacturing date, expiry date, price, and **Add to Cart** (disabled when out of stock).
-- **Animal Feed Products (`/products`)**: Live search by product name, uniform 3-column desktop card grid displaying product image, name, company, number of cages, available quantity, price, and **Add to Cart**.
-- **Milk Products (`/milk-products`)**: Live search by item name, uniform 3-column desktop card grid displaying fresh dairy product image, item name, pack size, expiry date, cost, and **Add to Cart**.
-- **My Diary Details (`/diary-details`) & My Account (`/account`)**: Placeholder pages wired in React Router for upcoming farm diary logging and farmer account settings.
-- **Cart & My Orders (`/orders`)**:
-  - Pending cart items stored in MongoDB (`GET/POST/PUT/DELETE /api/cart`) without deducting inventory until checkout.
-  - Quantity adjustment and item removal directly on the **My Orders** page.
-  - **Order Now** executes an atomic MongoDB transaction (`POST /api/orders`) that validates stock, prevents overselling and duplicate order submissions (`clientRequestId`), decrements inventory, clears pending cart items, and records the placed order with status `Placed`.
-
----
-
-## Application Architecture
-
-CowMart follows a three-tier **MERN** client–server architecture:
-
-```text
-React + Vite Client (http://localhost:5173)
-  ├── React Router DOM (Pages & Layout Shell)
-  ├── CartContext + API Service (client/src/services/api.js)
-  └── Vite Dev Proxy (/api/* ──► http://localhost:5055)
-          │
-          ▼
-Express.js REST API (http://localhost:5055)
-  ├── Routes: /api/medicines, /api/products, /api/milk-products, /api/cart, /api/orders
-  ├── Controllers: catalogController, cartController, orderController
-  └── Shared Resolver: utils/catalogModels.js
-          │
-          ▼
-MongoDB Atlas via Mongoose (db: dairynest)
-  ├── Catalog Collections: medicines, products, milkproducts
-  ├── Cart Collection: carts (pending items without deducting stock)
-  └── Order Collection: orders (placed orders with atomic stock deduction)
-```
-
-1. **Frontend Layer (`client/`)**: Renders the persistent `Navbar`, `Sidebar`, and page routes inside `Layout`. `CartContext` synchronizes cart state with MongoDB and triggers toast notifications when items are added.
-2. **Backend Layer (`server/`)**: Exposes REST endpoints via Express, validates payloads and inventory limits, and isolates shared catalog CRUD and category-to-model lookups.
-3. **Database & Transaction Safety (`MongoDB` + `Mongoose`)**: Adding items to the cart never reduces stock. When **Order Now** is clicked, `orderController.placeOrder` runs a MongoDB transaction (`session.withTransaction`) using atomic conditional updates (`availableQuantity >= quantity`) and a unique `clientRequestId` to prevent overselling and duplicate orders.
 
 ---
 
@@ -118,28 +136,109 @@ MongoDB Atlas via Mongoose (db: dairynest)
 
 | Resource | Method | Endpoint | Description |
 | --- | --- | --- | --- |
-| Health | `GET` | `/api/health` | API health check |
+| Health | `GET` | `/api/health` | Check if the backend API is running |
 | Medicines | `GET` | `/api/medicines` | List medicines (supports `?search=`) |
-| Medicines | `GET` | `/api/medicines/:id` | Get a medicine by ID |
-| Medicines | `POST` | `/api/medicines` | Create a medicine |
+| Medicines | `GET` | `/api/medicines/:id` | Get a single medicine by ID |
+| Medicines | `POST` | `/api/medicines` | Create a new medicine |
 | Medicines | `PUT` | `/api/medicines/:id` | Update a medicine |
 | Medicines | `DELETE` | `/api/medicines/:id` | Delete a medicine |
-| Products | `GET` | `/api/products` | List products (supports `?search=`) |
-| Products | `GET` | `/api/products/:id` | Get a product by ID |
-| Products | `POST` | `/api/products` | Create a product |
-| Products | `PUT` | `/api/products/:id` | Update a product |
-| Products | `DELETE` | `/api/products/:id` | Delete a product |
+| Products | `GET` | `/api/products` | List feed products (supports `?search=`) |
+| Products | `GET` | `/api/products/:id` | Get a single feed product by ID |
+| Products | `POST` | `/api/products` | Create a new feed product |
+| Products | `PUT` | `/api/products/:id` | Update a feed product |
+| Products | `DELETE` | `/api/products/:id` | Delete a feed product |
 | Milk Products | `GET` | `/api/milk-products` | List milk products (supports `?search=`) |
-| Milk Products | `GET` | `/api/milk-products/:id` | Get a milk product by ID |
-| Milk Products | `POST` | `/api/milk-products` | Create a milk product |
+| Milk Products | `GET` | `/api/milk-products/:id` | Get a single milk product by ID |
+| Milk Products | `POST` | `/api/milk-products` | Create a new milk product |
 | Milk Products | `PUT` | `/api/milk-products/:id` | Update a milk product |
 | Milk Products | `DELETE` | `/api/milk-products/:id` | Delete a milk product |
-| Cart | `GET` | `/api/cart` | Get pending cart items and totals |
-| Cart | `POST` | `/api/cart` | Add an item or increment quantity |
-| Cart | `PUT` | `/api/cart/:itemId` | Update item quantity |
-| Cart | `DELETE` | `/api/cart/:itemId` | Remove item from cart |
-| Orders | `GET` | `/api/orders` | List placed orders (newest first) |
-| Orders | `POST` | `/api/orders` | Place order, update inventory atomically, and clear cart |
+| Cart | `GET` | `/api/cart` | Get pending cart items and total amount |
+| Cart | `POST` | `/api/cart` | Add an item or increment its quantity |
+| Cart | `PUT` | `/api/cart/:itemId` | Update an item's quantity in the cart |
+| Cart | `DELETE` | `/api/cart/:itemId` | Remove an item from the cart |
+| Orders | `GET` | `/api/orders` | List all placed orders (newest first) |
+| Orders | `POST` | `/api/orders` | Place order, deduct stock atomically, and clear cart |
+
+---
+
+## Setup and Installation Instructions
+
+### Prerequisites
+- **Node.js** (v18 or higher recommended) and **npm**
+- A **MongoDB Atlas** cluster (or local MongoDB instance)
+
+### 1. Clone the Repository
+```powershell
+git clone https://github.com/BharathKumar635/CowMart.git
+cd CowMart
+```
+
+### 2. Install Backend and Frontend Dependencies
+```powershell
+# Install backend packages (express, mongoose, cors, dotenv)
+cd server
+npm install
+
+# Install frontend packages (react, react-dom, react-router-dom, lucide-react, vite)
+cd ..\client
+npm install
+```
+
+### 3. Configure Environment Variables
+Create a `.env` file inside the `server/` folder (you can copy `server/.env.example`):
+
+```env
+# Port on which the Express backend server listens
+PORT=5055
+
+# Allowed frontend URL for CORS (matches Vite dev server default)
+CLIENT_ORIGIN=http://localhost:5173
+
+# MongoDB connection string (MongoDB Atlas or local MongoDB)
+MONGO_URI=your_mongodb_connection_string
+```
+
+### 4. Seed Initial Data into MongoDB
+Run the seed script once to insert the 5 veterinary medicines, 5 animal feed products, and 5 milk products (safe to re-run without creating duplicates):
+
+```powershell
+# Run from the server/ directory
+cd server
+npm run seed
+```
+
+---
+
+## Instructions to Run the Application
+
+You need **two terminals** running at the same time (one for the backend API and one for the frontend UI):
+
+### Terminal 1 — Start the Backend Server
+```powershell
+# Navigate to server/ and start Express with auto-reload
+cd server
+npm run dev
+```
+Expected output:
+```text
+MongoDB connected: dairynest
+CowMart server running on port 5055
+```
+
+### Terminal 2 — Start the Frontend Development Server
+```powershell
+# Navigate to client/ and start Vite
+cd client
+npm run dev
+```
+Open the URL shown in the terminal (usually **`http://localhost:5173`**) in your browser. All `/api/*` calls from the frontend are automatically proxied to `http://localhost:5055`.
+
+### Optional — Build Frontend for Production
+```powershell
+# Generates optimized static files in client/dist/
+cd client
+npm run build
+```
 
 ---
 
@@ -166,56 +265,6 @@ MongoDB Atlas via Mongoose (db: dairynest)
 
 #### My Orders (Pending Cart & Placed Orders)
 ![CowMart My Orders](docs/screenshots/my-orders.png)
-
----
-
-## Getting Started
-
-### 1. Install Dependencies
-
-```powershell
-# Backend dependencies
-cd server
-npm install
-
-# Frontend dependencies
-cd ..\client
-npm install
-```
-
-### 2. Configure Environment Variables
-
-Create `server/.env` based on `server/.env.example`:
-
-```env
-PORT=5055
-CLIENT_ORIGIN=http://localhost:5173
-MONGO_URI=your_mongodb_connection_string
-```
-
-### 3. Seed Initial Catalog Data
-
-```powershell
-cd server
-npm run seed
-```
-
-### 4. Run the Application
-
-Start the backend server (runs on port `5055` by default):
-
-```powershell
-cd server
-npm run dev
-```
-
-In a separate terminal, start the Vite frontend dev server (runs on `http://localhost:5173` and proxies `/api` to `http://localhost:5055`):
-
-```powershell
-cd client
-npm run dev
-```
-
 
 ---
 
@@ -247,4 +296,3 @@ I used Code0 as a development assistant while building CowMart, mainly for backe
 - Used Code0 to assist with application testing.
 - Independently checked server startup, database connectivity, and the frontend production build.
 - **Outcome:** Verified successful server startup, database connection, and frontend build.
-
