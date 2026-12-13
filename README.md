@@ -54,6 +54,7 @@ CowMart/
 │   ├── index.js                # Express server & route registration
 │   └── package.json
 │
+├── docs/screenshots/           # Application screenshots for documentation
 ├── .gitignore
 └── README.md
 ```
@@ -71,6 +72,35 @@ CowMart/
   - Pending cart items stored in MongoDB (`GET/POST/PUT/DELETE /api/cart`) without deducting inventory until checkout.
   - Quantity adjustment and item removal directly on the **My Orders** page.
   - **Order Now** executes an atomic MongoDB transaction (`POST /api/orders`) that validates stock, prevents overselling and duplicate order submissions (`clientRequestId`), decrements inventory, clears pending cart items, and records the placed order with status `Placed`.
+
+---
+
+## Application Architecture
+
+CowMart follows a three-tier **MERN** client–server architecture:
+
+```text
+React + Vite Client (http://localhost:5173)
+  ├── React Router DOM (Pages & Layout Shell)
+  ├── CartContext + API Service (client/src/services/api.js)
+  └── Vite Dev Proxy (/api/* ──► http://localhost:5055)
+          │
+          ▼
+Express.js REST API (http://localhost:5055)
+  ├── Routes: /api/medicines, /api/products, /api/milk-products, /api/cart, /api/orders
+  ├── Controllers: catalogController, cartController, orderController
+  └── Shared Resolver: utils/catalogModels.js
+          │
+          ▼
+MongoDB Atlas via Mongoose (db: dairynest)
+  ├── Catalog Collections: medicines, products, milkproducts
+  ├── Cart Collection: carts (pending items without deducting stock)
+  └── Order Collection: orders (placed orders with atomic stock deduction)
+```
+
+1. **Frontend Layer (`client/`)**: Renders the persistent `Navbar`, `Sidebar`, and page routes inside `Layout`. `CartContext` synchronizes cart state with MongoDB and triggers toast notifications when items are added.
+2. **Backend Layer (`server/`)**: Exposes REST endpoints via Express, validates payloads and inventory limits, and isolates shared catalog CRUD and category-to-model lookups.
+3. **Database & Transaction Safety (`MongoDB` + `Mongoose`)**: Adding items to the cart never reduces stock. When **Order Now** is clicked, `orderController.placeOrder` runs a MongoDB transaction (`session.withTransaction`) using atomic conditional updates (`availableQuantity >= quantity`) and a unique `clientRequestId` to prevent overselling and duplicate orders.
 
 ---
 
@@ -110,6 +140,32 @@ CowMart/
 | Cart | `DELETE` | `/api/cart/:itemId` | Remove item from cart |
 | Orders | `GET` | `/api/orders` | List placed orders (newest first) |
 | Orders | `POST` | `/api/orders` | Place order, update inventory atomically, and clear cart |
+
+---
+
+## Screenshots & Demonstration
+
+### Short Demonstration Flow
+1. Start on the **Homepage** (`/`) and navigate via the left sidebar (**Medicines**, **Products**) or top navbar (**Milk Products**, **My Orders**, **My Diary Details**, **My Account**).
+2. Search dynamically on **Medicines**, **Products**, or **Milk Products** and click **Add to Cart**—pending items persist in MongoDB and update the **My Orders** badge.
+3. Open **My Orders** (`/orders`) to adjust quantities or remove pending items, then click **Order Now** to validate stock, deduct MongoDB inventory atomically, clear the pending cart, and move the order to **Placed Orders**.
+
+### Application Screenshots
+
+#### Homepage
+![CowMart Homepage](docs/screenshots/homepage.jpg)
+
+#### Veterinary Medicines
+![CowMart Veterinary Medicines](docs/screenshots/medicines.jpg)
+
+#### Animal Feed Products
+![CowMart Animal Feed Products](docs/screenshots/products.jpg)
+
+#### Milk Products
+![CowMart Milk Products](docs/screenshots/milk-products.jpg)
+
+#### My Orders (Pending Cart & Placed Orders)
+![CowMart My Orders](docs/screenshots/my-orders.png)
 
 ---
 
@@ -168,35 +224,27 @@ npm run dev
 I used Code0 as a development assistant while building CowMart, mainly for backend development, API integration, database connectivity, and debugging.
 
 ### 1. Backend API Development
-- Used Code0 to assist with creating Express.js API routes and controllers.
-- Worked on connecting frontend requests with backend endpoints.
-- Independently reviewed the API structure and checked the request and response handling.
-- **Outcome:** Backend API structure was developed for the application.
+- Used Code0 to create Express.js routes and controllers.
+- Checked API requests and responses.
+- **Outcome:** Developed the backend API structure.
 
 ### 2. MongoDB Integration
-- Used Code0 to help configure the MongoDB connection using Mongoose.
-- Worked on connecting the Express.js server with MongoDB Atlas.
-- Independently checked the database connection and verified that the server could connect successfully.
-- **Outcome:** MongoDB connectivity was established.
+- Used Code0 to configure the MongoDB Atlas connection using Mongoose.
+- Verified the database connection through server logs.
+- **Outcome:** Successfully connected the backend to MongoDB Atlas.
 
-### 3. API Integration and Data Flow
-- Used Code0 to assist with integrating frontend components with backend APIs.
-- Checked how application data was sent from the frontend and handled by the backend.
-- Independently reviewed the API responses and data flow.
-- **Outcome:** Connected the frontend and backend for the implemented features.
+### 3. API Integration
+- Used Code0 to connect frontend features with backend APIs.
+- Checked how data was sent and received.
+- **Outcome:** Integrated frontend and backend functionality.
 
-### 4. Debugging and Error Fixing
-- Used Code0 to identify and resolve backend issues during development.
-- Investigated errors related to server startup, port conflicts, and database configuration.
-- Tested the suggested fixes by restarting the server and checking its output.
-- **Outcome:** Identified and addressed backend configuration and startup issues.
+### 4. Debugging
+- Used Code0 to identify server errors, port conflicts, and configuration issues.
+- Tested fixes by restarting the server.
+- **Outcome:** Identified and addressed backend issues.
 
-### 5. Testing and Verification
-- Used Code0 to assist with checking the application and identifying potential issues.
-- Independently ran the backend and frontend and checked their behavior.
-- Verified the MongoDB connection and frontend production build.
-- **Outcome:** Confirmed that the backend started and the frontend production build completed successfully.
+### 5. Testing
+- Used Code0 to assist with application testing.
+- Independently checked server startup, database connectivity, and the frontend production build.
+- **Outcome:** Verified successful server startup, database connection, and frontend build.
 
-### My Contribution
-
-I reviewed the code suggested by Code0, understood the changes, ran the application, and independently checked the results. Code0 helped speed up development and debugging, while I remained responsible for reviewing and verifying the implementation.
