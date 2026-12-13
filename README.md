@@ -149,3 +149,44 @@ In a separate terminal, start the Vite frontend dev server (runs on `http://loca
 cd client
 npm run dev
 ```
+
+
+---
+
+## Code0 Usage During Development
+
+I used Code0 as a development assistant while building CowMart, mainly for backend development, API integration, database connectivity, and debugging.
+
+### 1. Backend API Development
+- Used Code0 to assist with creating Express.js API routes and controllers.
+- Worked on connecting frontend requests with backend endpoints.
+- Independently reviewed the API structure and checked the request and response handling.
+- **Outcome:** Backend API structure was developed for the application.
+
+### 2. MongoDB Integration
+- Used Code0 to help configure the MongoDB connection using Mongoose.
+- Worked on connecting the Express.js server with MongoDB Atlas.
+- Independently checked the database connection and verified that the server could connect successfully.
+- **Outcome:** MongoDB connectivity was established.
+
+### 3. API Integration and Data Flow
+- Used Code0 to assist with integrating frontend components with backend APIs.
+- Checked how application data was sent from the frontend and handled by the backend.
+- Independently reviewed the API responses and data flow.
+- **Outcome:** Connected the frontend and backend for the implemented features.
+
+### 4. Debugging and Error Fixing
+- Used Code0 to identify and resolve backend issues during development.
+- Investigated errors related to server startup, port conflicts, and database configuration.
+- Tested the suggested fixes by restarting the server and checking its output.
+- **Outcome:** Identified and addressed backend configuration and startup issues.
+
+### 5. Testing and Verification
+- Used Code0 to assist with checking the application and identifying potential issues.
+- Independently ran the backend and frontend and checked their behavior.
+- Verified the MongoDB connection and frontend production build.
+- **Outcome:** Confirmed that the backend started and the frontend production build completed successfully.
+
+### My Contribution
+
+I reviewed the code suggested by Code0, understood the changes, ran the application, and independently checked the results. Code0 helped speed up development and debugging, while I remained responsible for reviewing and verifying the implementation.
