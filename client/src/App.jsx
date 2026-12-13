@@ -1,10 +1,11 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { Bell, User } from 'lucide-react';
+import { BookOpen, User } from 'lucide-react';
 import { CartProvider } from './context/CartContext';
 import Layout from './components/Layout/Layout';
 import HomePage from './pages/HomePage';
 import MedicinesPage from './pages/MedicinesPage';
 import ProductsPage from './pages/ProductsPage';
+import MilkProductsPage from './pages/MilkProductsPage';
 import OrdersPage from './pages/OrdersPage';
 import PlaceholderPage from './pages/PlaceholderPage';
 
@@ -17,6 +18,17 @@ export default function App() {
             <Route index element={<HomePage />} />
             <Route path="medicines" element={<MedicinesPage />} />
             <Route path="products" element={<ProductsPage />} />
+            <Route path="milk-products" element={<MilkProductsPage />} />
+            <Route
+              path="diary-details"
+              element={
+                <PlaceholderPage
+                  title="My Diary Details"
+                  description="Track your daily farm records, milk collection logs, and livestock notes here once available."
+                  icon={BookOpen}
+                />
+              }
+            />
             <Route
               path="account"
               element={
@@ -27,17 +39,8 @@ export default function App() {
                 />
               }
             />
-            <Route
-              path="updates"
-              element={
-                <PlaceholderPage
-                  title="Updates"
-                  description="Seasonal livestock care advisories, restock alerts, and DairyNest announcements will be listed here."
-                  icon={Bell}
-                />
-              }
-            />
             <Route path="orders" element={<OrdersPage />} />
+            <Route path="updates" element={<Navigate to="/milk-products" replace />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>

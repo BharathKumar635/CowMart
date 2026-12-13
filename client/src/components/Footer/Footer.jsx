@@ -5,9 +5,10 @@ const FOOTER_LINKS = [
   { to: '/', label: 'Home' },
   { to: '/medicines', label: 'Medicines' },
   { to: '/products', label: 'Products' },
-  { to: '/account', label: 'My Account' },
-  { to: '/updates', label: 'Updates' },
+  { to: '/milk-products', label: 'Milk Products' },
   { to: '/orders', label: 'My Orders' },
+  { to: '/diary-details', label: 'My Diary Details' },
+  { to: '/account', label: 'My Account' },
 ];
 
 export default function Footer() {
@@ -15,7 +16,7 @@ export default function Footer() {
     <footer className="footer">
       <div className="footer__inner">
         <div className="footer__brand">
-          <span className="footer__title">DairyNest</span>
+          <span className="footer__title">CowMart</span>
           <p className="footer__tagline">
             Trusted veterinary medicines and dairy essentials for rural farming communities.
           </p>
@@ -30,7 +31,7 @@ export default function Footer() {
         </nav>
 
         <p className="footer__copy">
-          &copy; {new Date().getFullYear()} DairyNest. All rights reserved.
+          &copy; {new Date().getFullYear()} CowMart. All rights reserved.
         </p>
       </div>
     </footer>

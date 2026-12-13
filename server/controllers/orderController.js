@@ -1,14 +1,7 @@
 import mongoose from 'mongoose';
 import Cart from '../models/Cart.js';
-import Medicine from '../models/Medicine.js';
 import Order from '../models/Order.js';
-import Product from '../models/Product.js';
-
-function getCatalogModel(category) {
-  if (category === 'medicine') return Medicine;
-  if (category === 'product') return Product;
-  return null;
-}
+import { getCatalogModel } from '../utils/catalogModels.js';
 
 class OrderError extends Error {
   constructor(status, message) {

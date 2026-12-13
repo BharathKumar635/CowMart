@@ -19,7 +19,7 @@ const orderItemSchema = new mongoose.Schema(
     category: {
       type: String,
       required: [true, 'Category is required'],
-      enum: ['medicine', 'product'],
+      enum: ['medicine', 'product', 'milk-product'],
     },
     unitPrice: {
       type: Number,

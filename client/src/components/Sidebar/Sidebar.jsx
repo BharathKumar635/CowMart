@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { Bell, ClipboardList, Home, Pill, ShoppingBag, User } from 'lucide-react';
+import { BookOpen, ClipboardList, Home, Milk, Pill, ShoppingBag, User } from 'lucide-react';
 import './Sidebar.css';
 
 const PRIMARY_NAV_ITEMS = [
@@ -9,9 +9,10 @@ const PRIMARY_NAV_ITEMS = [
 ];
 
 const MOBILE_SECONDARY_ITEMS = [
-  { to: '/account', label: 'My Account', icon: User },
-  { to: '/updates', label: 'Updates', icon: Bell },
+  { to: '/milk-products', label: 'Milk Products', icon: Milk },
   { to: '/orders', label: 'My Orders', icon: ClipboardList },
+  { to: '/diary-details', label: 'My Diary Details', icon: BookOpen },
+  { to: '/account', label: 'My Account', icon: User },
 ];
 
 export default function Sidebar({ isOpen, onClose }) {

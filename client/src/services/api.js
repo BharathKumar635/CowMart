@@ -29,6 +29,11 @@ export function fetchProducts(search = '') {
   return request(`/api/products${query}`);
 }
 
+export function fetchMilkProducts(search = '') {
+  const query = search.trim() ? `?search=${encodeURIComponent(search.trim())}` : '';
+  return request(`/api/milk-products${query}`);
+}
+
 export function fetchCart() {
   return request('/api/cart');
 }

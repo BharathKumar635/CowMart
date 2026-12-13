@@ -1,6 +1,6 @@
-# DairyNest
+# CowMart
 
-**DairyNest** is a MERN stack rural dairy farming and livestock e-commerce platform that connects farmers with veterinary medicines, animal feed products, and order management tools.
+**CowMart** is a MERN stack rural dairy farming and livestock e-commerce platform that connects farmers with veterinary medicines, animal feed products, and order management tools.
 
 ---
 
@@ -27,12 +27,13 @@ CowMart/
 ├── client/
 │   ├── public/images/
 │   │   ├── medicines/          # Local veterinary medicine product images
+│   │   ├── milk-products/      # Local fresh dairy & milk product images
 │   │   └── products/           # Local animal feed product images
 │   ├── src/
 │   │   ├── assets/             # Homepage illustrations (villages, doc-cow, farm-cow)
 │   │   ├── components/         # Navbar, Sidebar, Layout, HeroSection, HealthcareSection, FarmingSection, Footer
 │   │   ├── context/            # CartContext & toast notifications
-│   │   ├── pages/              # HomePage, MedicinesPage, ProductsPage, OrdersPage, PlaceholderPage
+│   │   ├── pages/              # HomePage, MedicinesPage, ProductsPage, MilkProductsPage, OrdersPage, PlaceholderPage
 │   │   ├── services/           # Fetch API wrapper (api.js)
 │   │   ├── styles/             # Design tokens (variables.css)
 │   │   ├── App.jsx             # React Router configuration
@@ -45,9 +46,10 @@ CowMart/
 ├── server/
 │   ├── config/db.js            # MongoDB connection with SRV DNS fallback
 │   ├── controllers/            # catalogController, cartController, orderController
-│   ├── models/                 # Medicine, Product, Cart, Order Mongoose schemas
-│   ├── routes/                 # medicineRoutes, productRoutes, cartRoutes, orderRoutes
-│   ├── seed/seedData.js        # Idempotent seed script for medicines & feed products
+│   ├── models/                 # Medicine, Product, MilkProduct, Cart, Order Mongoose schemas
+│   ├── routes/                 # medicineRoutes, productRoutes, milkProductRoutes, cartRoutes, orderRoutes
+│   ├── seed/seedData.js        # Idempotent seed script for medicines, feed products & milk products
+│   ├── utils/catalogModels.js  # Shared category-to-model resolver
 │   ├── .env.example
 │   ├── index.js                # Express server & route registration
 │   └── package.json
@@ -60,9 +62,11 @@ CowMart/
 
 ## Features
 
-- **Homepage & Navigation Shell**: Fixed top navigation bar (`DairyNest`, `My Account`, `Updates`, `My Orders` with pending cart count badge), fixed left sidebar (`Home`, `Medicines`, `Products`) with responsive mobile drawer, hero banner, veterinary healthcare section, dairy farming section, and footer.
+- **Homepage & Navigation Shell**: Fixed top navigation bar (`CowMart`, `Milk Products`, `My Orders` with pending cart count badge, `My Diary Details`, and `My Account` in the right corner), fixed left sidebar (`Home`, `Medicines`, `Products`) with responsive mobile drawer, hero banner, veterinary healthcare section, dairy farming section, and footer.
 - **Veterinary Medicines (`/medicines`)**: Live search by medicine name, uniform 3-column desktop card grid displaying medicine image, name, brand, company, manufacturing date, expiry date, price, and **Add to Cart** (disabled when out of stock).
 - **Animal Feed Products (`/products`)**: Live search by product name, uniform 3-column desktop card grid displaying product image, name, company, number of cages, available quantity, price, and **Add to Cart**.
+- **Milk Products (`/milk-products`)**: Live search by item name, uniform 3-column desktop card grid displaying fresh dairy product image, item name, pack size, expiry date, cost, and **Add to Cart**.
+- **My Diary Details (`/diary-details`) & My Account (`/account`)**: Placeholder pages wired in React Router for upcoming farm diary logging and farmer account settings.
 - **Cart & My Orders (`/orders`)**:
   - Pending cart items stored in MongoDB (`GET/POST/PUT/DELETE /api/cart`) without deducting inventory until checkout.
   - Quantity adjustment and item removal directly on the **My Orders** page.
@@ -74,8 +78,9 @@ CowMart/
 
 - **Medicine**: `name` (unique), `brand`, `company`, `manufacturingDate`, `expiryDate`, `price`, `image`, `availableQuantity`
 - **Product**: `name` (unique), `company`, `numberOfCages`, `availableQuantity`, `price`, `image`
-- **Cart**: `cartKey`, `items` (`itemId`, `name`, `image`, `category`, `price`, `quantity`)
-- **Order**: `items` (`itemId`, `name`, `image`, `category`, `unitPrice`, `quantity`, `totalPrice`), `orderDate`, `totalAmount`, `status` (`Pending` | `Placed`), `clientRequestId`
+- **MilkProduct**: `name` (unique), `quantityLabel`, `price`, `expiryDate`, `image`, `availableQuantity`
+- **Cart**: `cartKey`, `items` (`itemId`, `name`, `image`, `category` [`medicine` | `product` | `milk-product`], `price`, `quantity`)
+- **Order**: `items` (`itemId`, `name`, `image`, `category` [`medicine` | `product` | `milk-product`], `unitPrice`, `quantity`, `totalPrice`), `orderDate`, `totalAmount`, `status` (`Pending` | `Placed`), `clientRequestId`
 
 ---
 
@@ -94,6 +99,11 @@ CowMart/
 | Products | `POST` | `/api/products` | Create a product |
 | Products | `PUT` | `/api/products/:id` | Update a product |
 | Products | `DELETE` | `/api/products/:id` | Delete a product |
+| Milk Products | `GET` | `/api/milk-products` | List milk products (supports `?search=`) |
+| Milk Products | `GET` | `/api/milk-products/:id` | Get a milk product by ID |
+| Milk Products | `POST` | `/api/milk-products` | Create a milk product |
+| Milk Products | `PUT` | `/api/milk-products/:id` | Update a milk product |
+| Milk Products | `DELETE` | `/api/milk-products/:id` | Delete a milk product |
 | Cart | `GET` | `/api/cart` | Get pending cart items and totals |
 | Cart | `POST` | `/api/cart` | Add an item or increment quantity |
 | Cart | `PUT` | `/api/cart/:itemId` | Update item quantity |

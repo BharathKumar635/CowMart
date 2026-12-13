@@ -1,13 +1,6 @@
 import mongoose from 'mongoose';
 import Cart from '../models/Cart.js';
-import Medicine from '../models/Medicine.js';
-import Product from '../models/Product.js';
-
-function getCatalogModel(category) {
-  if (category === 'medicine') return Medicine;
-  if (category === 'product') return Product;
-  return null;
-}
+import { getCatalogModel } from '../utils/catalogModels.js';
 
 async function getOrCreateDefaultCart() {
   let cart = await Cart.findOne({ cartKey: 'default' });
@@ -49,7 +42,9 @@ export async function addToCart(req, res, next) {
 
     const Model = getCatalogModel(category);
     if (!Model) {
-      return res.status(400).json({ message: 'Category must be medicine or product' });
+      return res
+        .status(400)
+        .json({ message: 'Category must be medicine, product, or milk-product' });
     }
 
     const qty = Number(quantity);

@@ -20,8 +20,8 @@ const cartItemSchema = new mongoose.Schema(
       type: String,
       required: [true, 'Category is required'],
       enum: {
-        values: ['medicine', 'product'],
-        message: 'Category must be medicine or product',
+        values: ['medicine', 'product', 'milk-product'],
+        message: 'Category must be medicine, product, or milk-product',
       },
     },
     price: {

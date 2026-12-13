@@ -4,6 +4,7 @@ import dotenv from 'dotenv';
 import { connectDB } from './config/db.js';
 import medicineRoutes from './routes/medicineRoutes.js';
 import productRoutes from './routes/productRoutes.js';
+import milkProductRoutes from './routes/milkProductRoutes.js';
 import cartRoutes from './routes/cartRoutes.js';
 import orderRoutes from './routes/orderRoutes.js';
 
@@ -22,12 +23,13 @@ app.use(express.json());
 app.get('/api/health', (_req, res) => {
   res.json({
     status: 'ok',
-    service: 'DairyNest API',
+    service: 'CowMart API',
   });
 });
 
 app.use('/api/medicines', medicineRoutes);
 app.use('/api/products', productRoutes);
+app.use('/api/milk-products', milkProductRoutes);
 app.use('/api/cart', cartRoutes);
 app.use('/api/orders', orderRoutes);
 
@@ -43,7 +45,7 @@ const PORT = process.env.PORT || 5055;
 connectDB()
   .then(() => {
     app.listen(PORT, () => {
-      console.log(`DairyNest server running on port ${PORT}`);
+      console.log(`CowMart server running on port ${PORT}`);
     });
   })
   .catch((err) => {

@@ -2,6 +2,7 @@ import dotenv from 'dotenv';
 import mongoose from 'mongoose';
 import { connectDB } from '../config/db.js';
 import Medicine from '../models/Medicine.js';
+import MilkProduct from '../models/MilkProduct.js';
 import Product from '../models/Product.js';
 
 dotenv.config();
@@ -102,6 +103,49 @@ const PRODUCTS = [
   },
 ];
 
+const MILK_PRODUCTS = [
+  {
+    name: 'Fresh Cow Milk',
+    quantityLabel: '500 ml',
+    price: 30,
+    expiryDate: '15/12/2026',
+    image: '/images/milk-products/fresh-cow-milk.jpg',
+    availableQuantity: 50,
+  },
+  {
+    name: 'Dairy Butter',
+    quantityLabel: '100 g',
+    price: 58,
+    expiryDate: '20/01/2027',
+    image: '/images/milk-products/dairy-butter.jpg',
+    availableQuantity: 50,
+  },
+  {
+    name: 'Fresh Paneer',
+    quantityLabel: '200 g',
+    price: 90,
+    expiryDate: '17/12/2026',
+    image: '/images/milk-products/fresh-paneer.jpg',
+    availableQuantity: 50,
+  },
+  {
+    name: 'Fresh Curd',
+    quantityLabel: '400 g',
+    price: 35,
+    expiryDate: '18/12/2026',
+    image: '/images/milk-products/fresh-curd.jpg',
+    availableQuantity: 50,
+  },
+  {
+    name: 'Pure Cow Ghee',
+    quantityLabel: '500 ml',
+    price: 320,
+    expiryDate: '13/12/2027',
+    image: '/images/milk-products/pure-cow-ghee.jpg',
+    availableQuantity: 50,
+  },
+];
+
 async function upsertCollection(Model, items, label) {
   let inserted = 0;
   let existing = 0;
@@ -127,6 +171,7 @@ async function runSeed() {
   await connectDB();
   await upsertCollection(Medicine, MEDICINES, 'Medicines');
   await upsertCollection(Product, PRODUCTS, 'Products');
+  await upsertCollection(MilkProduct, MILK_PRODUCTS, 'MilkProducts');
   await mongoose.disconnect();
   console.log('Seed completed cleanly.');
 }

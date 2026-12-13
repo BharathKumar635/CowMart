@@ -21,7 +21,9 @@ function generateRequestId() {
 }
 
 function formatCategory(category) {
-  return category === 'medicine' ? 'Medicine' : 'Product';
+  if (category === 'medicine') return 'Medicine';
+  if (category === 'milk-product') return 'Milk Product';
+  return 'Product';
 }
 
 function formatDate(dateString) {

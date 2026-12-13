@@ -1,12 +1,13 @@
 import { Link, NavLink } from 'react-router-dom';
-import { Bell, ClipboardList, Menu, User, X } from 'lucide-react';
+import { BookOpen, ClipboardList, Menu, Milk, User, X } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import './Navbar.css';
 
 const TOP_NAV_LINKS = [
-  { to: '/account', label: 'My Account', icon: User },
-  { to: '/updates', label: 'Updates', icon: Bell },
+  { to: '/milk-products', label: 'Milk Products', icon: Milk },
   { to: '/orders', label: 'My Orders', icon: ClipboardList },
+  { to: '/diary-details', label: 'My Diary Details', icon: BookOpen },
+  { to: '/account', label: 'My Account', icon: User },
 ];
 
 export default function Navbar({ isSidebarOpen, onToggleSidebar }) {
@@ -26,7 +27,7 @@ export default function Navbar({ isSidebarOpen, onToggleSidebar }) {
             {isSidebarOpen ? <X size={20} strokeWidth={2} /> : <Menu size={20} strokeWidth={2} />}
           </button>
 
-          <Link to="/" className="navbar__brand" aria-label="DairyNest Home">
+          <Link to="/" className="navbar__brand" aria-label="CowMart Home">
             <span className="navbar__logo-mark" aria-hidden="true">
               <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <rect width="32" height="32" rx="9" fill="#1B4332" />
@@ -43,7 +44,7 @@ export default function Navbar({ isSidebarOpen, onToggleSidebar }) {
               </svg>
             </span>
             <span className="navbar__brand-text">
-              <span className="navbar__brand-name">DairyNest</span>
+              <span className="navbar__brand-name">CowMart</span>
             </span>
           </Link>
         </div>
@@ -54,7 +55,9 @@ export default function Navbar({ isSidebarOpen, onToggleSidebar }) {
               key={to}
               to={to}
               className={({ isActive }) =>
-                `navbar__link ${isActive ? 'navbar__link--active' : ''}`
+                `navbar__link ${to === '/account' ? 'navbar__link--account' : ''} ${
+                  isActive ? 'navbar__link--active' : ''
+                }`
               }
               aria-label={label}
             >
