@@ -7,11 +7,13 @@ export async function connectDB() {
     throw new Error('MONGO_URI is not defined in server/.env');
   }
 
+  // Keep dbName explicit so Atlas URIs without a trailing database name still target 'dairynest'
+  const options = { dbName: 'dairynest' };
+
   try {
-    await mongoose.connect(mongoUri, {
-      dbName: 'dairynest',
-    });
+    await mongoose.connect(mongoUri, options);
   } catch (err) {
+    // Some local DNS resolvers refuse SRV record lookups for mongodb+srv:// URIs
     const isSrvLookupFailure =
       mongoUri.startsWith('mongodb+srv://') &&
       (err.syscall === 'querySrv' || err.code === 'ECONNREFUSED');
@@ -21,9 +23,7 @@ export async function connectDB() {
     }
 
     dns.setServers(['8.8.8.8', '1.1.1.1']);
-    await mongoose.connect(mongoUri, {
-      dbName: 'dairynest',
-    });
+    await mongoose.connect(mongoUri, options);
   }
 
   console.log(`MongoDB connected: ${mongoose.connection.name}`);

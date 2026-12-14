@@ -1,19 +1,6 @@
 import { NavLink } from 'react-router-dom';
-import { BookOpen, ClipboardList, Home, Milk, Pill, ShoppingBag, User } from 'lucide-react';
+import { PRIMARY_NAV_ITEMS, SECONDARY_NAV_ITEMS } from '../../constants/navigation';
 import './Sidebar.css';
-
-const PRIMARY_NAV_ITEMS = [
-  { to: '/', label: 'Home', icon: Home, end: true },
-  { to: '/medicines', label: 'Medicines', icon: Pill },
-  { to: '/products', label: 'Products', icon: ShoppingBag },
-];
-
-const MOBILE_SECONDARY_ITEMS = [
-  { to: '/milk-products', label: 'Milk Products', icon: Milk },
-  { to: '/orders', label: 'My Orders', icon: ClipboardList },
-  { to: '/diary-details', label: 'My Diary Details', icon: BookOpen },
-  { to: '/account', label: 'My Account', icon: User },
-];
 
 export default function Sidebar({ isOpen, onClose }) {
   return (
@@ -56,7 +43,7 @@ export default function Sidebar({ isOpen, onClose }) {
           <div className="sidebar__group sidebar__group--mobile-only">
             <p className="sidebar__section-label">Account</p>
             <nav className="sidebar__nav">
-              {MOBILE_SECONDARY_ITEMS.map(({ to, label, icon: Icon }) => (
+              {SECONDARY_NAV_ITEMS.map(({ to, label, icon: Icon }) => (
                 <NavLink
                   key={to}
                   to={to}

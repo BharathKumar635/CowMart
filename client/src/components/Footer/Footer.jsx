@@ -1,15 +1,8 @@
 import { Link } from 'react-router-dom';
+import { PRIMARY_NAV_ITEMS, SECONDARY_NAV_ITEMS } from '../../constants/navigation';
 import './Footer.css';
 
-const FOOTER_LINKS = [
-  { to: '/', label: 'Home' },
-  { to: '/medicines', label: 'Medicines' },
-  { to: '/products', label: 'Products' },
-  { to: '/milk-products', label: 'Milk Products' },
-  { to: '/orders', label: 'My Orders' },
-  { to: '/diary-details', label: 'My Diary Details' },
-  { to: '/account', label: 'My Account' },
-];
+const FOOTER_LINKS = [...PRIMARY_NAV_ITEMS, ...SECONDARY_NAV_ITEMS];
 
 export default function Footer() {
   return (

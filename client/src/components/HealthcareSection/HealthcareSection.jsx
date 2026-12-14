@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Stethoscope } from 'lucide-react';
 import docCowImage from '../../assets/doc-cow.webp';
-import './HealthcareSection.css';
+import '../../styles/featureCard.css';
 
 export default function HealthcareSection() {
   return (

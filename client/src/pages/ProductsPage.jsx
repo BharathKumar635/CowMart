@@ -1,53 +1,18 @@
-import { useEffect, useState } from 'react';
 import { Search, ShoppingCart } from 'lucide-react';
-import { useCart } from '../context/CartContext';
+import { useCatalog } from '../hooks/useCatalog';
 import { fetchProducts } from '../services/api';
 import './CatalogPages.css';
 
 export default function ProductsPage() {
-  const [products, setProducts] = useState([]);
-  const [search, setSearch] = useState('');
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [addingId, setAddingId] = useState(null);
-  const { addToCart, showToast } = useCart();
-
-  useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-    setError('');
-
-    fetchProducts(search)
-      .then((data) => {
-        if (!cancelled) setProducts(data);
-      })
-      .catch((err) => {
-        if (!cancelled) setError(err.message || 'Failed to load products');
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [search]);
-
-  const handleAddToCart = async (product) => {
-    if (product.availableQuantity <= 0) return;
-    setAddingId(product._id);
-    try {
-      await addToCart({
-        itemId: product._id,
-        category: 'product',
-        quantity: 1,
-      });
-    } catch (err) {
-      showToast(err.message || 'Could not add product to cart', 'error');
-    } finally {
-      setAddingId(null);
-    }
-  };
+  const {
+    items: products,
+    search,
+    setSearch,
+    loading,
+    error,
+    addingId,
+    handleAddToCart,
+  } = useCatalog(fetchProducts, 'product');
 
   return (
     <section className="catalog-page" aria-labelledby="products-heading">

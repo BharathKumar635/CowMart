@@ -132,34 +132,6 @@ CowMart/
 
 ---
 
-## API Endpoints
-
-| Resource | Method | Endpoint | Description |
-| --- | --- | --- | --- |
-| Health | `GET` | `/api/health` | Check if the backend API is running |
-| Medicines | `GET` | `/api/medicines` | List medicines (supports `?search=`) |
-| Medicines | `GET` | `/api/medicines/:id` | Get a single medicine by ID |
-| Medicines | `POST` | `/api/medicines` | Create a new medicine |
-| Medicines | `PUT` | `/api/medicines/:id` | Update a medicine |
-| Medicines | `DELETE` | `/api/medicines/:id` | Delete a medicine |
-| Products | `GET` | `/api/products` | List feed products (supports `?search=`) |
-| Products | `GET` | `/api/products/:id` | Get a single feed product by ID |
-| Products | `POST` | `/api/products` | Create a new feed product |
-| Products | `PUT` | `/api/products/:id` | Update a feed product |
-| Products | `DELETE` | `/api/products/:id` | Delete a feed product |
-| Milk Products | `GET` | `/api/milk-products` | List milk products (supports `?search=`) |
-| Milk Products | `GET` | `/api/milk-products/:id` | Get a single milk product by ID |
-| Milk Products | `POST` | `/api/milk-products` | Create a new milk product |
-| Milk Products | `PUT` | `/api/milk-products/:id` | Update a milk product |
-| Milk Products | `DELETE` | `/api/milk-products/:id` | Delete a milk product |
-| Cart | `GET` | `/api/cart` | Get pending cart items and total amount |
-| Cart | `POST` | `/api/cart` | Add an item or increment its quantity |
-| Cart | `PUT` | `/api/cart/:itemId` | Update an item's quantity in the cart |
-| Cart | `DELETE` | `/api/cart/:itemId` | Remove an item from the cart |
-| Orders | `GET` | `/api/orders` | List all placed orders (newest first) |
-| Orders | `POST` | `/api/orders` | Place order, deduct stock atomically, and clear cart |
-
----
 
 ## Setup and Installation Instructions
 

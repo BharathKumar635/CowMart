@@ -1,53 +1,18 @@
-import { useEffect, useState } from 'react';
 import { Search, ShoppingCart } from 'lucide-react';
-import { useCart } from '../context/CartContext';
+import { useCatalog } from '../hooks/useCatalog';
 import { fetchMilkProducts } from '../services/api';
 import './CatalogPages.css';
 
 export default function MilkProductsPage() {
-  const [milkProducts, setMilkProducts] = useState([]);
-  const [search, setSearch] = useState('');
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [addingId, setAddingId] = useState(null);
-  const { addToCart, showToast } = useCart();
-
-  useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-    setError('');
-
-    fetchMilkProducts(search)
-      .then((data) => {
-        if (!cancelled) setMilkProducts(data);
-      })
-      .catch((err) => {
-        if (!cancelled) setError(err.message || 'Failed to load milk products');
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [search]);
-
-  const handleAddToCart = async (item) => {
-    if (item.availableQuantity <= 0) return;
-    setAddingId(item._id);
-    try {
-      await addToCart({
-        itemId: item._id,
-        category: 'milk-product',
-        quantity: 1,
-      });
-    } catch (err) {
-      showToast(err.message || 'Could not add item to cart', 'error');
-    } finally {
-      setAddingId(null);
-    }
-  };
+  const {
+    items: milkProducts,
+    search,
+    setSearch,
+    loading,
+    error,
+    addingId,
+    handleAddToCart,
+  } = useCatalog(fetchMilkProducts, 'milk-product');
 
   return (
     <section className="catalog-page" aria-labelledby="milk-products-heading">
@@ -103,7 +68,10 @@ export default function MilkProductsPage() {
                 </div>
 
                 <div className="catalog-card__body">
-                  <h2 className="catalog-card__title" title={`${item.name} (${item.quantityLabel})`}>
+                  <h2
+                    className="catalog-card__title"
+                    title={`${item.name} (${item.quantityLabel})`}
+                  >
                     {item.name} ({item.quantityLabel})
                   </h2>
 

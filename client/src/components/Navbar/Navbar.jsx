@@ -1,14 +1,8 @@
 import { Link, NavLink } from 'react-router-dom';
-import { BookOpen, ClipboardList, Menu, Milk, User, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
+import { SECONDARY_NAV_ITEMS } from '../../constants/navigation';
 import { useCart } from '../../context/CartContext';
 import './Navbar.css';
-
-const TOP_NAV_LINKS = [
-  { to: '/milk-products', label: 'Milk Products', icon: Milk },
-  { to: '/orders', label: 'My Orders', icon: ClipboardList },
-  { to: '/diary-details', label: 'My Diary Details', icon: BookOpen },
-  { to: '/account', label: 'My Account', icon: User },
-];
 
 export default function Navbar({ isSidebarOpen, onToggleSidebar }) {
   const { cart } = useCart();
@@ -50,7 +44,7 @@ export default function Navbar({ isSidebarOpen, onToggleSidebar }) {
         </div>
 
         <nav className="navbar__nav" aria-label="Account and order navigation">
-          {TOP_NAV_LINKS.map(({ to, label, icon: Icon }) => (
+          {SECONDARY_NAV_ITEMS.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}

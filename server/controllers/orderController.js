@@ -20,6 +20,7 @@ export async function getOrders(_req, res, next) {
 }
 
 export async function placeOrder(req, res, next) {
+  // Unique request token from the client prevents double-clicks from creating duplicate orders
   const clientRequestId =
     typeof req.body?.clientRequestId === 'string' && req.body.clientRequestId.trim()
       ? req.body.clientRequestId.trim()
@@ -35,6 +36,7 @@ export async function placeOrder(req, res, next) {
     }
   }
 
+  // Run stock deduction, order creation, and cart clearing in one all-or-nothing transaction
   const session = await mongoose.startSession();
   let createdOrder = null;
 
@@ -54,7 +56,7 @@ export async function placeOrder(req, res, next) {
           throw new OrderError(400, `Unsupported category: ${cartItem.category}`);
         }
 
-        // Atomic conditional decrement guarantees no overselling under concurrency
+        // Atomic conditional decrement guarantees no overselling under concurrent requests
         const updatedCatalog = await Model.findOneAndUpdate(
           {
             _id: cartItem.itemId,

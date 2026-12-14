@@ -1,4 +1,4 @@
-const API_BASE = import.meta.env.VITE_API_URL || '';
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
 
 async function request(path, options = {}) {
   const res = await fetch(`${API_BASE}${path}`, {
@@ -19,19 +19,21 @@ async function request(path, options = {}) {
   return data;
 }
 
+function buildSearchQuery(search = '') {
+  const trimmed = search.trim();
+  return trimmed ? `?search=${encodeURIComponent(trimmed)}` : '';
+}
+
 export function fetchMedicines(search = '') {
-  const query = search.trim() ? `?search=${encodeURIComponent(search.trim())}` : '';
-  return request(`/api/medicines${query}`);
+  return request(`/api/medicines${buildSearchQuery(search)}`);
 }
 
 export function fetchProducts(search = '') {
-  const query = search.trim() ? `?search=${encodeURIComponent(search.trim())}` : '';
-  return request(`/api/products${query}`);
+  return request(`/api/products${buildSearchQuery(search)}`);
 }
 
 export function fetchMilkProducts(search = '') {
-  const query = search.trim() ? `?search=${encodeURIComponent(search.trim())}` : '';
-  return request(`/api/milk-products${query}`);
+  return request(`/api/milk-products${buildSearchQuery(search)}`);
 }
 
 export function fetchCart() {

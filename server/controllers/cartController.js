@@ -10,6 +10,14 @@ async function getOrCreateDefaultCart() {
   return cart;
 }
 
+function findCartItemIndex(cart, itemId, category) {
+  return cart.items.findIndex(
+    (item) =>
+      item.itemId.toString() === itemId &&
+      (!category || item.category === category)
+  );
+}
+
 function formatCartResponse(cart) {
   const totalItems = cart.items.reduce((sum, item) => sum + item.quantity, 0);
   const totalAmount = cart.items.reduce(
@@ -62,10 +70,7 @@ export async function addToCart(req, res, next) {
     }
 
     const cart = await getOrCreateDefaultCart();
-    const existingIndex = cart.items.findIndex(
-      (item) => item.itemId.toString() === itemId && item.category === category
-    );
-
+    const existingIndex = findCartItemIndex(cart, itemId, category);
     const currentQty = existingIndex >= 0 ? cart.items[existingIndex].quantity : 0;
     const nextQty = currentQty + qty;
 
@@ -75,6 +80,7 @@ export async function addToCart(req, res, next) {
       });
     }
 
+    // Note: Adding to cart never reduces stock; stock is deducted only when an order is placed
     if (existingIndex >= 0) {
       cart.items[existingIndex].quantity = nextQty;
       cart.items[existingIndex].name = catalogItem.name;
@@ -116,11 +122,7 @@ export async function updateCartItem(req, res, next) {
     }
 
     const cart = await getOrCreateDefaultCart();
-    const index = cart.items.findIndex(
-      (item) =>
-        item.itemId.toString() === itemId &&
-        (!category || item.category === category)
-    );
+    const index = findCartItemIndex(cart, itemId, category);
 
     if (index === -1) {
       return res.status(404).json({ message: 'Item not found in cart' });
@@ -137,8 +139,11 @@ export async function updateCartItem(req, res, next) {
 
     const targetItem = cart.items[index];
     const Model = getCatalogModel(targetItem.category);
-    const catalogItem = await Model.findById(targetItem.itemId);
+    if (!Model) {
+      return res.status(400).json({ message: `Unsupported category: ${targetItem.category}` });
+    }
 
+    const catalogItem = await Model.findById(targetItem.itemId);
     if (!catalogItem) {
       return res.status(404).json({ message: 'Catalog item no longer exists' });
     }
@@ -150,6 +155,8 @@ export async function updateCartItem(req, res, next) {
     }
 
     cart.items[index].quantity = qty;
+    cart.items[index].name = catalogItem.name;
+    cart.items[index].image = catalogItem.image;
     cart.items[index].price = catalogItem.price;
     await cart.save();
 
@@ -172,21 +179,15 @@ export async function removeCartItem(req, res, next) {
     }
 
     const cart = await getOrCreateDefaultCart();
-    const initialLength = cart.items.length;
+    const index = findCartItemIndex(cart, itemId, category);
 
-    cart.items = cart.items.filter(
-      (item) =>
-        !(
-          item.itemId.toString() === itemId &&
-          (!category || item.category === category)
-        )
-    );
-
-    if (cart.items.length === initialLength) {
+    if (index === -1) {
       return res.status(404).json({ message: 'Item not found in cart' });
     }
 
+    cart.items.splice(index, 1);
     await cart.save();
+
     res.json({
       message: 'Item removed from cart',
       cart: formatCartResponse(cart),
